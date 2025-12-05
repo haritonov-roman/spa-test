@@ -1,0 +1,37 @@
+services:
+  first:
+    restart: on-failure
+    image: "spa-first"
+    build:
+      context: first
+      dockerfile: Dockerfile
+    networks:
+      - spa
+    container_name: first
+  second:
+    restart: on-failure
+    environment:
+      - NUXT_APP_BASE_URL=/second
+    image: "spa-second"
+    build:
+      context: second
+      dockerfile: Dockerfile
+    networks:
+      - spa
+    container_name: second
+  nginx:
+    build:
+      context: nginx
+      dockerfile: Dockerfile
+    networks:
+      - spa
+    ports:
+      - '80:80'
+    depends_on:
+      - first
+      - second
+
+networks:
+  spa:
+    driver: bridge
+    name: spa
